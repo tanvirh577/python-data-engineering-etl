@@ -1,6 +1,11 @@
+import os
 import time
+from dotenv import load_dotenv
 import numpy as np
 import polars as pl
+
+# .env ফাইল থেকে ডাটাবেসের পাসওয়ার্ড ও তথ্য লোড করা
+load_dotenv()
 
 # ১. ১০ লক্ষ (1 Million) রো-এর স্যাম্পল বিগ ডাটা তৈরি ও CSV সেভ
 print("১০ লক্ষ রো-এর বিগ ডাটা ফাইল তৈরি হচ্ছে...")
@@ -22,30 +27,37 @@ print(f"সফল! '{file_name}' ফাইলটি তৈরি হয়েছে
 # ২. Polars Lazy API দিয়ে সুপার-ফাস্ট প্রসেসিং শুরু
 start_time = time.time()
 
-# scan_csv() ফাইলটি RAM-এ লোড না করেই Lazy প্ল্যান তৈরি করে
 lazy_pipeline = (
     pl.scan_csv(file_name)
-    # ক. ফিল্টার: শুধুমাত্র ২ বা তার বেশি কোয়ান্টিটির অর্ডার নেওয়া
     .filter(pl.col("quantity") >= 2)
-    # খ. ট্রান্সফরম: নতুন কলাম (total_revenue) ও শহর বড় হাতের অক্ষরে করা
     .with_columns([
         (pl.col("price") * pl.col("quantity")).alias("total_revenue"),
         pl.col("city").str.to_uppercase().alias("city_upper")
     ])
-    # গ. অ্যাগ্রিগেশন: শহর ও ক্যাটাগরি অনুযায়ী মোট বিক্রি ও অর্ডার সংখ্যা হিসাব
     .group_by(["city_upper", "category"])
     .agg([
         pl.len().alias("total_orders"),
         pl.col("total_revenue").sum().round(2).alias("net_revenue")
     ])
-    # ঘ. সর্টিং: সর্বোচ্চ আয় অনুযায়ী সাজানো
     .sort("net_revenue", descending=True)
 )
 
-# .collect() কল করার পর Polars সব CPU কোর ব্যবহার করে একসাথে কাজটি করবে
 result_df = lazy_pipeline.collect()
 
 end_time = time.time()
 print("--- Polars অ্যানালিটিক্যাল রিপোর্ট (Top 10) ---")
 print(result_df.head(10))
 print(f"\nসময় লেগেছে মাত্র: {end_time - start_time:.4f} সেকেন্ড!")
+
+# ৩. Polars DataFrame-কে সরাসরি PostgreSQL ডাটাবেসে সেভ করা
+db_url = (
+    f"postgresql+psycopg2://{os.getenv('DB_USER')}:{os.getenv('DB_PASS')}"
+    f"@{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
+)
+
+result_df.write_database(
+    table_name="polars_city_summary",
+    connection=db_url,
+    if_table_exists="replace"
+)
+print("সফল! অ্যানালিটিক্যাল রিপোর্টটি PostgreSQL-এর 'polars_city_summary' টেবিলে সেভ হয়েছে।")
