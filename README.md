@@ -1,76 +1,35 @@
-# Python Data Engineering ETL Pipeline
+# End-to-End Python Data Engineering ETL Pipeline
 
-A foundational end-to-end **ETL (Extract, Transform, Load)** data pipeline built with Python, Pandas, and SQLAlchemy. This project demonstrates how raw data is extracted, cleaned, transformed, and loaded into a relational SQL database (SQLite) for analytical querying.
+A comprehensive, production-grade **ETL (Extract, Transform, Load)** data engineering repository built with Python, Pandas, and SQLAlchemy, showcasing progressive workflows from basic ingestion to automated dirty CSV cleaning and SQLite loading.
 
-## 📌 Project Overview
+## 📌 Project Architecture & Pipelines
 
-- **Extract:** Ingests raw structured data (JSON/dictionary format) into the pipeline.
-- **Transform:** Cleans data, standardizes string formatting, selects relevant attributes, and computes derived metrics (such as `total_amount`) using **Pandas**.
-- **Load:** Persists transformed records into a local **SQLite** database (`company_data.db`) via **SQLAlchemy** ORM/Core.
-- **Query & Verify:** Executes SQL aggregation queries (`GROUP BY`) directly against the database to validate data integrity and generate summary reports.
+This repository features modular ETL pipelines for real-world scenarios:
+1. **Production-Grade Dirty Data Pipeline (`production_etl.py`):** Extracts raw sales data, transforms and deduplicates records, handles nulls and date parsing, loads into SQLite (`company_data.db`), and maintains structured logging (`pipeline.log`).
+2. **CSV Cleaning Prototype (`clean_csv_etl.py` & `generate_dirty_data.py`):** Generates synthetic dirty e-commerce data and demonstrates Pandas cleaning methods.
+3. **JSON-to-SQL Pipeline (`etl_to_sql.py`):** Ingests structured JSON/dictionary data into SQLite and runs analytical `GROUP BY` SQL queries.
 
-## 🛠️ Tech Stack
+## 🛠️ Tech Stack & Structure
 
-- **Language:** Python 3.x
-- **Data Manipulation:** Pandas
-- **Database & ORM:** SQLite, SQLAlchemy
-- **Version Control:** Git & GitHub
-
-## 📂 Project Structure
-
-```text
-python-data-engineering-etl/
-├── etl_to_sql.py        # Main ETL script loading transformed data into SQLite
-├── test_etl.py          # Initial ETL test script exporting data to CSV
-├── requirements.txt     # Python dependencies list
-├── .gitignore           # Excludes virtual environment, raw data, and local DB files
-└── README.md            # Project documentation
-```
+- **Core Stack:** Python 3.x, Pandas, SQLite, SQLAlchemy, Git & GitHub.
+- **Key Files:** `production_etl.py`, `clean_csv_etl.py`, `generate_dirty_data.py`, `etl_to_sql.py`, `test_etl.py`, `requirements.txt`, `.gitignore`, and `README.md`.
 
 ## 🚀 How to Run Locally
 
-Follow these steps to set up and run the pipeline on your local machine:
+1. **Clone & Setup Environment:**
+   ```bash
+   git clone https://github.com
+   cd python-data-engineering-etl
+   python -m venv venv
+   # On Windows: venv\Scripts\activate | On Mac/Linux: source venv/bin/activate
+   pip install -r requirements.txt
+   ```
+2. **Execute Pipeline:**
+   ```bash
+   python generate_dirty_data.py
+   python production_etl.py
+   ```
 
-### 1. Clone the Repository
-```bash
-git clone https://github.com
-cd python-data-engineering-etl
-```
+## 📊 Sample Logs & Future Roadmap
 
-### 2. Create and Activate a Virtual Environment
-**Windows:**
-```bash
-python -m venv venv
-venv\Scripts\activate
-```
-
-**Mac/Linux:**
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
-
-### 3. Install Dependencies
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Execute the ETL Pipeline
-```bash
-python etl_to_sql.py
-```
-
-## 📊 Sample Output
-
-Running `etl_to_sql.py` creates `company_data.db`, populates the `sales` table, and outputs a category-wise revenue summary:
-
-```text
-      category  total_revenue
-0  Accessories          13900
-1  Electronics         111000
-```
-
-## 🔮 Future Improvements
-- Implement incremental loading (upsert) to avoid duplicate records on scheduled runs.
-- Migrate database target from SQLite to PostgreSQL.
-- Add automated logging and error handling.
+Execution generates structured logs (`pipeline.log`) confirming extraction, transformation, and database loading steps. Future plans include incremental loading (`upsert`), cron/Task Scheduler automation, and PostgreSQL migration.
