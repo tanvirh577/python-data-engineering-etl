@@ -1,35 +1,16 @@
-# End-to-End Python Data Engineering ETL Pipeline
+# End-to-End Python Data Engineering & Warehousing Pipeline
 
-A comprehensive, production-grade **ETL (Extract, Transform, Load)** data engineering repository built with Python, Pandas, and SQLAlchemy, showcasing progressive workflows from basic ingestion to automated dirty CSV cleaning and SQLite loading.
+A comprehensive, production-grade **Data Engineering** repository built with Python, Pandas, Polars, SQLAlchemy, and PostgreSQL. This project demonstrates end-to-end data workflows including big data processing, dirty data cleaning, incremental loading, automation, and Star Schema data warehousing.
 
-## 📌 Project Architecture & Pipelines
+## 📌 Key Components & Workflows
 
-This repository features modular ETL pipelines for real-world scenarios:
-1. **Production-Grade Dirty Data Pipeline (`production_etl.py`):** Extracts raw sales data, transforms and deduplicates records, handles nulls and date parsing, loads into SQLite (`company_data.db`), and maintains structured logging (`pipeline.log`).
-2. **CSV Cleaning Prototype (`clean_csv_etl.py` & `generate_dirty_data.py`):** Generates synthetic dirty e-commerce data and demonstrates Pandas cleaning methods.
-3. **JSON-to-SQL Pipeline (`etl_to_sql.py`):** Ingests structured JSON/dictionary data into SQLite and runs analytical `GROUP BY` SQL queries.
+1. **High-Speed Big Data Processing:** Uses Rust-based **Polars Lazy API** (`scan_csv`) and **PyArrow** to process over 1,000,000+ rows in ~0.11 seconds.
+2. **PostgreSQL Star Schema:** Implements dimensional modeling (`fact_sales`, `dim_customers`, and `dim_products`) with enforced constraints and analytical SQL queries.
+3. **Incremental ETL & Security:** Secures credentials via `.env` files and handles incremental data loading (`append`) with duplicate prevention and audit logging (`pipeline.log`).
+4. **Data Cleaning & Automation:** Cleans synthetic dirty e-commerce data and automates daily execution via Windows Task Scheduler.
 
-## 🛠️ Tech Stack & Structure
+## 🛠️ Tech Stack & Directory Structure
 
-- **Core Stack:** Python 3.x, Pandas, SQLite, SQLAlchemy, Git & GitHub.
-- **Key Files:** `production_etl.py`, `clean_csv_etl.py`, `generate_dirty_data.py`, `etl_to_sql.py`, `test_etl.py`, `requirements.txt`, `.gitignore`, and `README.md`.
-
-## 🚀 How to Run Locally
-
-1. **Clone & Setup Environment:**
-   ```bash
-   git clone https://github.com
-   cd python-data-engineering-etl
-   python -m venv venv
-   # On Windows: venv\Scripts\activate | On Mac/Linux: source venv/bin/activate
-   pip install -r requirements.txt
-   ```
-2. **Execute Pipeline:**
-   ```bash
-   python generate_dirty_data.py
-   python production_etl.py
-   ```
-
-## 📊 Sample Logs & Future Roadmap
-
-Execution generates structured logs (`pipeline.log`) confirming extraction, transformation, and database loading steps. Future plans include incremental loading (`upsert`), cron/Task Scheduler automation, and PostgreSQL migration.
+- **Core Tools:** Python 3.x, Polars, Pandas, SQLAlchemy, PostgreSQL, PyArrow, Git & GitHub.
+- **Project Files:** Includes pipeline scripts (`polars_big_data.py`, `star_schema_etl.py`, `pg_production_etl.py`, `clean_csv_etl.py`), automation batch files (`run_pipeline.bat`), and dependency lists (`requirements.txt`).
+*(Full repository layout and local execution steps can be found in the project's source files).*
